@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>French Verbs · Reflexive & être/avoir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Spline+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4efe6; --ink:#26211a; --muted:#7a7064; --faint:#a89c8c;
+    --line:#ddd3c4; --card:#fbf8f2; --accent:#9a3b27; --accent-soft:#f0ddd6;
+    --etre:#1d6e56; --etre-soft:#dcefe7; --avoir:#185fa5; --avoir-soft:#dde9f6;
+    --good:#3b6d11; --good-soft:#e6efda; --bad:#a32d2d; --bad-soft:#f4dede;
+    --serif:'Fraunces',Georgia,serif; --sans:'Spline Sans',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--paper);
+    background-image:radial-gradient(circle at 1px 1px, rgba(120,100,70,.06) 1px, transparent 0);
+    background-size:22px 22px;
+    color:var(--ink);font-family:var(--sans);line-height:1.6;
+    min-height:100vh;padding:2rem 1rem 4rem;
+  }
+  .wrap{max-width:640px;margin:0 auto}
+  header{text-align:center;margin-bottom:1.75rem}
+  header .kicker{font-family:var(--sans);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  header h1{font-family:var(--serif);font-weight:500;font-size:clamp(28px,7vw,42px);line-height:1.05;margin:.35rem 0 .4rem;letter-spacing:-.01em}
+  header p{color:var(--muted);font-size:14px;max-width:40ch;margin:0 auto}
+  .tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:1.25rem}
+  .tabs button{flex:1;border:none;background:transparent;font-family:var(--sans);font-size:14px;font-weight:500;color:var(--muted);padding:9px;border-radius:10px;cursor:pointer;transition:.18s}
+  .tabs button.active{background:var(--ink);color:var(--paper)}
+  .controls{display:flex;gap:10px;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap}
+  .controls label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  select{flex:1;min-width:150px;font-family:var(--sans);font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer}
+  .count{font-family:var(--serif);font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:2.5rem 1.75rem;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;user-select:none;box-shadow:0 1px 0 rgba(0,0,0,.02),0 18px 40px -28px rgba(60,40,20,.45);transition:transform .12s}
+  .card:active{transform:scale(.992)}
+  .tag{display:inline-flex;align-items:center;gap:7px;font-family:var(--serif);font-style:italic;font-size:17px;font-weight:500;letter-spacing:.01em;padding:7px 18px;border-radius:999px;margin-bottom:18px;border:1.5px solid}
+  .tag.etre{background:var(--etre-soft);color:var(--etre);border-color:var(--etre)}
+  .tag.avoir{background:var(--avoir-soft);color:var(--avoir);border-color:var(--avoir)}
+  .tag .dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 auto}
+  .front{font-family:var(--serif);font-size:clamp(26px,7vw,38px);font-weight:500;letter-spacing:-.01em}
+  .theme-pill{font-size:12px;color:var(--faint);margin-top:12px;letter-spacing:.05em}
+  .back{display:none}
+  .back .en{font-family:var(--serif);font-size:24px;font-weight:500;margin-bottom:16px}
+  .back .ex{font-size:16px;color:var(--ink);font-style:italic;font-family:var(--serif);line-height:1.55}
+  .back .exen{font-size:14px;color:var(--muted);margin-top:8px;line-height:1.5}
+  .hint{position:absolute;bottom:16px;left:0;right:0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+  .row{display:flex;gap:10px;margin-top:14px}
+  .row button{flex:1;font-family:var(--sans);font-size:14px;font-weight:500;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;transition:.15s}
+  .row button:hover{border-color:var(--faint)}
+  .row button.icon{flex:0 0 auto;width:48px}
+  .rate{display:none;gap:10px;margin-top:14px}
+  .rate button{flex:1;font-family:var(--sans);font-size:14px;font-weight:500;border-radius:12px;padding:12px;cursor:pointer;border:1px solid}
+  .rate .bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+  .rate .ok{background:var(--card);color:var(--ink);border-color:var(--line)}
+  .rate .good{background:var(--good-soft);color:var(--good);border-color:transparent}
+  /* quiz */
+  .qbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:2rem 1.5rem;text-align:center;margin-bottom:1rem}
+  .qprompt{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:600;margin-bottom:12px}
+  .qword{font-family:var(--serif);font-size:30px;font-weight:500}
+  .qopts{display:flex;flex-direction:column;gap:9px}
+  .qopts button{font-family:var(--sans);font-size:15px;font-weight:500;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;transition:.15s;text-align:left}
+  .qopts button:hover:not(:disabled){border-color:var(--faint)}
+  .qopts button:disabled{cursor:default}
+  .qopts button.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+  .qopts button.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+  .qfb{font-size:14px;line-height:1.6;margin-top:14px;min-height:20px}
+  .qfb.right{color:var(--good)} .qfb.wrong{color:var(--bad)}
+  #quiz-next{display:none;width:100%;margin-top:14px;font-family:var(--sans);font-size:15px;font-weight:500;color:var(--paper);background:var(--ink);border:none;border-radius:12px;padding:13px;cursor:pointer}
+  .qscore{text-align:center;font-size:13px;color:var(--muted);margin-top:14px;font-variant-numeric:tabular-nums}
+  /* stats */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.5rem}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.1rem 1rem;text-align:center}
+  .stat .lbl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  .stat .num{font-family:var(--serif);font-size:32px;font-weight:500;margin-top:4px}
+  .stat .num.g{color:var(--good)} .stat .num.b{color:var(--bad)}
+  .barwrap{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.25rem}
+  .barwrap h3{font-family:var(--serif);font-weight:500;font-size:17px;margin-bottom:14px}
+  .barrow{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:13px}
+  .barrow .name{flex:0 0 120px;color:var(--muted)}
+  .bartrack{flex:1;height:8px;background:var(--paper);border-radius:99px;overflow:hidden}
+  .barfill{height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+  .barrow .pct{flex:0 0 38px;text-align:right;color:var(--faint);font-variant-numeric:tabular-nums}
+  .note{font-size:13px;color:var(--muted);line-height:1.65;margin-top:1.25rem}
+  .reset{margin-top:1rem;background:transparent;border:1px solid var(--line);color:var(--muted);font-family:var(--sans);font-size:13px;padding:8px 16px;border-radius:10px;cursor:pointer}
+  .reset:hover{border-color:var(--bad);color:var(--bad)}
+  footer{text-align:center;margin-top:2.5rem;font-size:12px;color:var(--faint)}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2 class="sr-only">French reflexive verbs and être/avoir auxiliary practice with flashcards, quiz and progress tracking</h2>
+  <header>
+    <div class="kicker">Passé composé drill</div>
+    <h1>Reflexive verbs &amp; être / avoir</h1>
+    <p>Flip cards, quiz yourself, and let spaced repetition surface what you haven't learned yet.</p>
+  </header>
+
+  <div class="tabs">
+    <button id="t-flash" class="active">Flashcards</button>
+    <button id="t-quiz">Quiz</button>
+    <button id="t-stats">Progress</button>
+  </div>
+
+  <div class="controls">
+    <label for="theme">Theme</label>
+    <select id="theme"></select>
+    <span class="count" id="count"></span>
+  </div>
+
+  <!-- FLASHCARDS -->
+  <section id="flashview">
+    <div class="card" id="card">
+      <div id="tag"></div>
+      <div class="front" id="front"></div>
+      <div class="theme-pill" id="themepill"></div>
+      <div class="back" id="back">
+        <div class="en" id="en"></div>
+        <div class="ex" id="ex"></div>
+        <div class="exen" id="exen"></div>
+      </div>
+      <div class="hint" id="hint">tap to flip</div>
+    </div>
+    <div class="rate" id="rate">
+      <button class="bad" id="r-bad">Didn't know</button>
+      <button class="ok" id="r-ok">So-so</button>
+      <button class="good" id="r-good">Got it</button>
+    </div>
+    <div class="row" id="nav">
+      <button id="prev">← Prev</button>
+      <button class="icon" id="shuffle" title="Shuffle">⤮</button>
+      <button id="next">Next →</button>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quizview" style="display:none">
+    <div class="qbox">
+      <div class="qprompt" id="qprompt"></div>
+      <div class="qword" id="qword"></div>
+    </div>
+    <div class="qopts" id="qopts"></div>
+    <div class="qfb" id="qfb"></div>
+    <button id="quiz-next">Next question →</button>
+    <div class="qscore" id="qscore"></div>
+  </section>
+
+  <!-- STATS -->
+  <section id="statsview" style="display:none"></section>
+
+  <footer>Progress is saved in this browser · 45 cards</footer>
+</div>
+
+<script>
+const DATA=[
+ {t:"Daily routine",f:"se lever",en:"to get up",aux:"être",ex:"Hier, je me suis levée tôt.",exen:"Yesterday I got up early."},
+ {t:"Daily routine",f:"se coucher",en:"to go to bed",aux:"être",ex:"Nous nous sommes couchées tard.",exen:"We went to bed late."},
+ {t:"Daily routine",f:"se réveiller",en:"to wake up",aux:"être",ex:"Je me suis réveillée à six heures.",exen:"I woke up at six."},
+ {t:"Daily routine",f:"s'habiller",en:"to get dressed",aux:"être",ex:"Elle s'est habillée rapidement.",exen:"She got dressed quickly."},
+ {t:"Daily routine",f:"se laver",en:"to wash up",aux:"être",ex:"Je me suis lavé les mains.",exen:"I washed my hands."},
+ {t:"Daily routine",f:"se doucher",en:"to shower",aux:"être",ex:"Il s'est douché après le sport.",exen:"He showered after sport."},
+ {t:"Daily routine",f:"se brosser les dents",en:"to brush one's teeth",aux:"être",ex:"Nous nous sommes brossé les dents.",exen:"We brushed our teeth."},
+ {t:"Rest & state",f:"se reposer",en:"to rest",aux:"être",ex:"Nous nous sommes reposées un peu.",exen:"We rested a little."},
+ {t:"Rest & state",f:"se détendre",en:"to relax",aux:"être",ex:"Nous nous sommes détendues sur les rochers.",exen:"We relaxed on the rocks."},
+ {t:"Rest & state",f:"se sentir",en:"to feel",aux:"être",ex:"Je me suis sentie fatiguée.",exen:"I felt tired."},
+ {t:"Rest & state",f:"s'asseoir",en:"to sit down",aux:"être",ex:"Elle s'est assise près de moi.",exen:"She sat down near me."},
+ {t:"Rest & state",f:"se promener",en:"to take a walk",aux:"être",ex:"Nous nous sommes promenées au bord du lac.",exen:"We walked along the lake."},
+ {t:"Emotion",f:"s'amuser",en:"to have fun",aux:"être",ex:"Les enfants se sont amusés.",exen:"The children had fun."},
+ {t:"Emotion",f:"s'ennuyer",en:"to be bored",aux:"être",ex:"Je me suis ennuyée pendant le film.",exen:"I was bored during the film."},
+ {t:"Emotion",f:"s'inquiéter",en:"to worry",aux:"être",ex:"Ma mère s'est inquiétée pour moi.",exen:"My mother worried about me."},
+ {t:"Emotion",f:"se fâcher",en:"to get angry",aux:"être",ex:"Il s'est fâché contre son frère.",exen:"He got angry at his brother."},
+ {t:"Emotion",f:"s'énerver",en:"to get annoyed",aux:"être",ex:"Je me suis énervée dans le métro.",exen:"I got annoyed on the metro."},
+ {t:"Emotion",f:"se calmer",en:"to calm down",aux:"être",ex:"Elle s'est calmée après un moment.",exen:"She calmed down after a while."},
+ {t:"Emotion",f:"s'intéresser à",en:"to be interested in",aux:"être",ex:"Je me suis intéressée à la politique.",exen:"I became interested in politics."},
+ {t:"Action",f:"se dépêcher",en:"to hurry",aux:"être",ex:"Nous nous sommes dépêchées.",exen:"We hurried."},
+ {t:"Action",f:"s'arrêter",en:"to stop",aux:"être",ex:"Le bus s'est arrêté ici.",exen:"The bus stopped here."},
+ {t:"Action",f:"s'occuper de",en:"to take care of",aux:"être",ex:"Elle s'est occupée des enfants.",exen:"She took care of the children."},
+ {t:"Action",f:"se mettre à",en:"to start doing",aux:"être",ex:"Je me suis mise à pleurer.",exen:"I started to cry."},
+ {t:"Action",f:"se rendre compte de",en:"to realize",aux:"être",ex:"Je me suis rendu compte de mon erreur.",exen:"I realized my mistake."},
+ {t:"Action",f:"s'habituer à",en:"to get used to",aux:"être",ex:"Je me suis habituée au climat.",exen:"I got used to the climate."},
+ {t:"Inherently reflexive",f:"se souvenir de",en:"to remember",aux:"être",ex:"Je me suis souvenue de toi.",exen:"I remembered you."},
+ {t:"Inherently reflexive",f:"se moquer de",en:"to mock / make fun of",aux:"être",ex:"Ils se sont moqués de lui.",exen:"They made fun of him."},
+ {t:"Inherently reflexive",f:"s'évanouir",en:"to faint",aux:"être",ex:"Elle s'est évanouie de chaleur.",exen:"She fainted from the heat."},
+ {t:"Inherently reflexive",f:"se méfier de",en:"to be wary of",aux:"être",ex:"Méfie-toi de cet homme.",exen:"Be wary of that man."},
+ {t:"Inherently reflexive",f:"se plaindre de",en:"to complain about",aux:"être",ex:"Il s'est plaint du bruit.",exen:"He complained about the noise."},
+ {t:"Inherently reflexive",f:"se taire",en:"to be / fall silent",aux:"être",ex:"Tout le monde s'est tu.",exen:"Everyone fell silent."},
+ {t:"Reciprocal",f:"se rencontrer",en:"to meet (each other)",aux:"être",ex:"Nous nous sommes rencontrées à Paris.",exen:"We met in Paris."},
+ {t:"Reciprocal",f:"se disputer",en:"to argue",aux:"être",ex:"Elles se sont disputées.",exen:"They argued."},
+ {t:"Reciprocal",f:"se marier",en:"to get married",aux:"être",ex:"Ils se sont mariés en été.",exen:"They got married in summer."},
+ {t:"Reciprocal",f:"s'entendre",en:"to get along",aux:"être",ex:"Nous nous sommes bien entendues.",exen:"We got along well."},
+ {t:"Trap: NOT reflexive",f:"aimer",en:"to like / love (no se)",aux:"avoir",ex:"Nous avons aimé la vue.",exen:"We loved the view. (not s'aimer)"},
+ {t:"Trap: NOT reflexive",f:"commencer",en:"to begin (transitive, no se)",aux:"avoir",ex:"Nous avons commencé la randonnée.",exen:"We started the hike. (not se commencer)"},
+ {t:"Trap: NOT reflexive",f:"voyager",en:"to travel (takes avoir)",aux:"avoir",ex:"J'ai voyagé en Italie.",exen:"I travelled in Italy."},
+ {t:"Trap: NOT reflexive",f:"marcher",en:"to walk (takes avoir)",aux:"avoir",ex:"Nous avons beaucoup marché.",exen:"We walked a lot."},
+ {t:"Trap: NOT reflexive",f:"regarder",en:"to look at (no se)",aux:"avoir",ex:"J'ai regardé le lac.",exen:"I looked at the lake. (not se regarder)"},
+ {t:"Motion: être, not reflexive",f:"aller",en:"to go",aux:"être",ex:"Je suis allée à la montagne.",exen:"I went to the mountain."},
+ {t:"Motion: être, not reflexive",f:"arriver",en:"to arrive",aux:"être",ex:"Nous sommes arrivées au sommet.",exen:"We reached the summit."},
+ {t:"Motion: être, not reflexive",f:"partir",en:"to leave",aux:"être",ex:"Elle est partie tôt.",exen:"She left early."},
+ {t:"Motion: être, not reflexive",f:"rentrer",en:"to go back / home",aux:"être",ex:"Je suis rentrée chez moi.",exen:"I went home."},
+ {t:"Motion: être, not reflexive",f:"tomber",en:"to fall",aux:"être",ex:"Il est tombé dans la rue.",exen:"He fell in the street."}
+];
+
+const KEY="fr_verb_srs_v1";
+let srs={};
+try{srs=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){srs={}}
+DATA.forEach((d,i)=>{if(!srs[i])srs[i]={w:3}});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(srs))}catch(e){}}
+
+const themes=["All",...Array.from(new Set(DATA.map(d=>d.t)))];
+const themeSel=document.getElementById('theme');
+themes.forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;themeSel.appendChild(o)});
+
+let deck=[],idx=0,flipped=false;
+function buildDeck(){
+  const th=themeSel.value;
+  const pool=DATA.map((d,i)=>i).filter(i=>th==="All"||DATA[i].t===th);
+  const weighted=[];
+  pool.forEach(i=>{for(let k=0;k<srs[i].w;k++)weighted.push(i)});
+  for(let i=weighted.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[weighted[i],weighted[j]]=[weighted[j],weighted[i]]}
+  const seen=new Set(),out=[];
+  weighted.forEach(i=>{if(!seen.has(i)){seen.add(i);out.push(i)}});
+  pool.forEach(i=>{if(!seen.has(i))out.push(i)});
+  deck=out;idx=0;flipped=false;
+}
+function renderCard(){
+  if(!deck.length)return;
+  const d=DATA[deck[idx]];
+  document.getElementById('tag').innerHTML='<span class="tag '+(d.aux==="être"?"etre":"avoir")+'"><span class="dot"></span>'+d.aux+'</span>';
+  document.getElementById('front').textContent=d.f;
+  document.getElementById('themepill').textContent=d.t;
+  document.getElementById('en').textContent=d.en;
+  document.getElementById('ex').textContent=d.ex;
+  document.getElementById('exen').textContent=d.exen;
+  flipped=false;
+  document.getElementById('back').style.display='none';
+  document.getElementById('front').style.display='block';
+  document.getElementById('themepill').style.display='block';
+  document.getElementById('hint').textContent='tap to flip';
+  document.getElementById('rate').style.display='none';
+  document.getElementById('count').textContent=(idx+1)+' / '+deck.length;
+}
+function flip(){
+  flipped=!flipped;
+  document.getElementById('back').style.display=flipped?'block':'none';
+  document.getElementById('front').style.display=flipped?'none':'block';
+  document.getElementById('themepill').style.display=flipped?'none':'block';
+  document.getElementById('hint').textContent=flipped?'how well did you know it?':'tap to flip';
+  document.getElementById('rate').style.display=flipped?'flex':'none';
+}
+document.getElementById('card').addEventListener('click',flip);
+function go(n){idx=(idx+n+deck.length)%deck.length;renderCard()}
+document.getElementById('next').addEventListener('click',()=>go(1));
+document.getElementById('prev').addEventListener('click',()=>go(-1));
+document.getElementById('shuffle').addEventListener('click',()=>{buildDeck();renderCard()});
+function rate(s){const id=deck[idx];srs[id].w=s==='good'?1:s==='ok'?2:5;save();go(1)}
+document.getElementById('r-good').addEventListener('click',e=>{e.stopPropagation();rate('good')});
+document.getElementById('r-ok').addEventListener('click',e=>{e.stopPropagation();rate('ok')});
+document.getElementById('r-bad').addEventListener('click',e=>{e.stopPropagation();rate('bad')});
+themeSel.addEventListener('change',()=>{buildDeck();renderCard()});
+
+// QUIZ
+let qScore={right:0,total:0};
+function newQuiz(){
+  const th=themeSel.value;
+  const pool=DATA.map((d,i)=>i).filter(i=>th==="All"||DATA[i].t===th);
+  const d=DATA[pool[Math.floor(Math.random()*pool.length)]];
+  document.getElementById('qfb').textContent='';
+  document.getElementById('qfb').className='qfb';
+  document.getElementById('quiz-next').style.display='none';
+  const opts=document.getElementById('qopts');opts.innerHTML='';
+  const askAux=Math.random()<0.5;
+  if(askAux){
+    document.getElementById('qprompt').textContent='Which auxiliary in the passé composé?';
+    document.getElementById('qword').textContent=d.f;
+    ['être','avoir'].forEach(a=>{
+      const b=document.createElement('button');b.textContent=a;
+      b.addEventListener('click',()=>check(b,a===d.aux,'Answer: '+d.aux+'. '+(d.aux==='être'?'Reflexive (and motion/state) verbs take être; the participle agrees with the subject.':'This verb is not on the être list, so it takes avoir.')));
+      opts.appendChild(b);
+    });
+  } else {
+    document.getElementById('qprompt').textContent='What does this verb mean?';
+    document.getElementById('qword').textContent=d.f;
+    const choices=[d.en];
+    const others=DATA.filter(x=>x.en!==d.en);
+    while(choices.length<4&&others.length){const p=others.splice(Math.floor(Math.random()*others.length),1)[0];if(!choices.includes(p.en))choices.push(p.en)}
+    for(let i=choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]]}
+    choices.forEach(c=>{
+      const b=document.createElement('button');b.textContent=c;
+      b.addEventListener('click',()=>check(b,c===d.en,'e.g. '+d.ex));
+      opts.appendChild(b);
+    });
+  }
+}
+function check(btn,correct,note){
+  qScore.total++;if(correct)qScore.right++;
+  Array.from(document.getElementById('qopts').children).forEach(b=>b.disabled=true);
+  btn.className=correct?'right':'wrong';
+  const fb=document.getElementById('qfb');
+  fb.className='qfb '+(correct?'right':'wrong');
+  fb.textContent=(correct?'✓ Correct. ':'✗ Not quite. ')+note;
+  document.getElementById('quiz-next').style.display='block';
+  document.getElementById('qscore').textContent='This round: '+qScore.right+' / '+qScore.total+' correct';
+}
+document.getElementById('quiz-next').addEventListener('click',newQuiz);
+
+// STATS
+function renderStats(){
+  const v=document.getElementById('statsview');
+  const learned=Object.values(srs).filter(s=>s.w<=1).length;
+  const review=Object.values(srs).filter(s=>s.w>=5).length;
+  const total=DATA.length;
+  const byTheme={};
+  themes.slice(1).forEach(t=>{
+    const ids=DATA.map((d,i)=>i).filter(i=>DATA[i].t===t);
+    const got=ids.filter(i=>srs[i].w<=1).length;
+    byTheme[t]={got,total:ids.length};
+  });
+  let bars='';
+  Object.entries(byTheme).forEach(([t,o])=>{
+    const pct=Math.round(o.got/o.total*100);
+    bars+='<div class="barrow"><span class="name">'+t+'</span><span class="bartrack"><span class="barfill" style="width:'+pct+'%"></span></span><span class="pct">'+pct+'%</span></div>';
+  });
+  v.innerHTML='<div class="grid">'+
+    '<div class="stat"><div class="lbl">Total</div><div class="num">'+total+'</div></div>'+
+    '<div class="stat"><div class="lbl">Learned</div><div class="num g">'+learned+'</div></div>'+
+    '<div class="stat"><div class="lbl">To review</div><div class="num b">'+review+'</div></div></div>'+
+    '<div class="barwrap"><h3>Mastery by theme</h3>'+bars+'</div>'+
+    '<p class="note">In flashcard mode, tapping <strong>Got it / So-so / Didn\'t know</strong> changes how often each card reappears: cards you missed come back more often, ones you know fade out. Quiz and cards both respect the theme filter at the top. Progress is stored in this browser and survives refreshes and reopening the file.</p>'+
+    '<button class="reset" id="reset">Reset all progress</button>';
+  document.getElementById('reset').addEventListener('click',()=>{
+    if(confirm('Reset all progress?')){srs={};DATA.forEach((d,i)=>srs[i]={w:3});save();renderStats()}
+  });
+}
+
+function setTab(m){
+  document.getElementById('flashview').style.display=m==='flash'?'block':'none';
+  document.getElementById('quizview').style.display=m==='quiz'?'block':'none';
+  document.getElementById('statsview').style.display=m==='stats'?'block':'none';
+  document.getElementById('t-flash').classList.toggle('active',m==='flash');
+  document.getElementById('t-quiz').classList.toggle('active',m==='quiz');
+  document.getElementById('t-stats').classList.toggle('active',m==='stats');
+  document.querySelector('.controls').style.display=m==='stats'?'none':'flex';
+  if(m==='quiz'){qScore={right:0,total:0};document.getElementById('qscore').textContent='';newQuiz()}
+  if(m==='stats')renderStats();
+}
+document.getElementById('t-flash').addEventListener('click',()=>setTab('flash'));
+document.getElementById('t-quiz').addEventListener('click',()=>setTab('quiz'));
+document.getElementById('t-stats').addEventListener('click',()=>setTab('stats'));
+
+buildDeck();renderCard();setTab('flash');
+</script>
+</body>
+</html>
